@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>运动换 Minecraft · 多邻国激励计划</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --green: #58cc02; --green-dark: #46a302; --green-light: #89e219;
+  --green-bg: #e8f8d0; --green-card: #f0fae0; --white: #ffffff;
+  --text: #4b4b4b; --text-light: #777777; --text-dark: #3c3c3c;
+  --red: #ff4b4b; --gold: #ffc800; --blue: #1cb0f6;
+  --purple: #ce82ff; --orange: #ff9600; --pink: #ff6b9d;
+  --bronze: #cd7f32; --silver: #a0a0a0; --diamond: #56c8ff;
+}
+body {
+  font-family: "Nunito","DIN Alternate","Microsoft YaHei",-apple-system,sans-serif;
+  background: var(--white); color: var(--text);
+  max-width: 520px; margin: 0 auto; padding: 0 16px 30px;
+  line-height: 1.5; -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+}
+/* ===== 猫头鹰 ===== */
+.header { text-align: center; padding: 20px 0 6px; }
+.owl-container { position: relative; display: inline-block; margin-bottom: 2px; }
+.owl { width: 90px; height: 90px; position: relative; margin: 0 auto; transition: transform 0.4s; }
+.owl.sad { animation: owlShake 0.6s ease-in-out; }
+.owl.happy { animation: owlBounce 0.5s ease-in-out; }
+.owl.reset-anim { animation: owlSpin 0.8s ease-in-out; }
+@keyframes owlShake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px) rotate(-3deg)} 75%{transform:translateX(4px) rotate(3deg)} }
+@keyframes owlBounce { 0%,100%{transform:translateY(0)} 30%{transform:translateY(-12px)} 50%{transform:translateY(0)} 70%{transform:translateY(-6px)} }
+@keyframes owlSpin { 0%{transform:rotate(0) scale(1)} 50%{transform:rotate(20deg) scale(1.15)} 100%{transform:rotate(0) scale(1)} }
+.owl-body { width: 68px; height: 68px; background: var(--green); border-radius: 50%; position: absolute; left: 11px; top: 11px; box-shadow: 0 4px 0 var(--green-dark); transition: background 0.5s; }
+.owl-belly { width: 38px; height: 38px; background: #e5f8b0; border-radius: 50%; position: absolute; left: 15px; top: 26px; }
+.owl-eye { width: 16px; height: 16px; background: var(--white); border-radius: 50%; position: absolute; box-shadow: 0 2px 0 rgba(0,0,0,0.08); transition: all 0.3s; }
+.owl-eye::after { content: ''; width: 7px; height: 7px; background: #3c3c3c; border-radius: 50%; position: absolute; left: 5px; top: 5px; transition: all 0.3s; }
+.owl-eye.left { left: 18px; top: 23px; }
+.owl-eye.right { right: 18px; top: 23px; }
+.owl-beak { width: 14px; height: 9px; background: #ff9600; border-radius: 0 0 7px 7px; position: absolute; left: 28px; top: 38px; transition: all 0.3s; }
+.owl-wing { width: 20px; height: 32px; background: var(--green-dark); border-radius: 50%; position: absolute; top: 20px; }
+.owl-wing.left { left: -2px; transform: rotate(-20deg); }
+.owl-wing.right { right: -2px; transform: rotate(20deg); }
+.owl-feet { position: absolute; bottom: -2px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; }
+.owl-foot { width: 12px; height: 7px; background: #ff9600; border-radius: 7px 7px 0 0; }
+/* 猫头鹰表情 */
+.owl.mood-sad .owl-beak { transform: scaleY(0.5); background: #e08000; }
+.owl.mood-sad .owl-eye::after { height: 4px; top: 6px; }
+.owl.mood-sad .owl-body { background: #7cb342; }
+.owl.mood-ok .owl-body { background: var(--green); }
+.owl.mood-happy .owl-body { background: #43a047; }
+.owl.mood-super .owl-body { background: #2e7d32; box-shadow: 0 0 16px rgba(88,204,2,0.6); }
+
+.header h1 { font-size: 24px; font-weight: 800; color: var(--green-dark); margin-top: 2px; letter-spacing: 1px; }
+.header .sub { font-size: 13px; font-weight: 700; color: var(--text-light); }
+
+/* ===== 卡片 ===== */
+.card { background: var(--white); border: 2px solid #e5e5e5; border-radius: 20px; padding: 18px; margin-bottom: 14px; box-shadow: 0 2px 0 #e5e5e5; transition: box-shadow 0.2s; }
+.card-title { font-size: 17px; font-weight: 800; color: var(--text-dark); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+.card-title .icon { font-size: 22px; }
+
+/* ===== 总分大展示 ===== */
+.score-hero { text-align: center; padding: 10px 0; }
+.score-hero .big-label { font-size: 15px; font-weight: 800; color: var(--text-light); margin-bottom: 4px; }
+.score-hero .big-score { font-size: 48px; font-weight: 900; color: var(--green-dark); line-height: 1; transition: transform 0.15s; }
+.score-hero .big-score.pop { animation: popNum 0.5s cubic-bezier(0.175,0.885,0.32,1.275); }
+@keyframes popNum { 0%{transform:scale(0.5);opacity:0.5} 60%{transform:scale(1.2)} 100%{transform:scale(1);opacity:1} }
+.score-hero .big-sub { font-size: 13px; font-weight: 700; color: var(--text-light); margin-top: 2px; }
+.score-hero .rank-badge { display: inline-block; background: var(--green-bg); color: var(--green-dark); font-size: 14px; font-weight: 800; padding: 6px 16px; border-radius: 20px; margin-top: 6px; border: 2px solid var(--green-light); }
+
+/* ===== 打卡 ===== */
+.checkin-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 7px; }
+.day-box { background: #f7f7f7; border: 2px solid #e5e5e5; border-radius: 16px; padding: 10px 4px; text-align: center; transition: all 0.25s; position: relative; overflow: hidden; }
+.day-box.filled { border-color: var(--green-light); background: var(--green-bg); }
+.day-box.today { border-color: var(--green); border-width: 3px; box-shadow: 0 0 0 4px rgba(88,204,2,0.12); }
+.day-box.filled.today { box-shadow: 0 0 0 4px rgba(88,204,2,0.2); }
+.day-box .day-check { position: absolute; top: 5px; right: 5px; width: 18px; height: 18px; border-radius: 50%; background: var(--green); color: #fff; font-size: 10px; line-height: 18px; opacity: 0; transform: scale(0); transition: all 0.3s cubic-bezier(0.175,0.885,0.32,1.275); }
+.day-box.filled .day-check { opacity: 1; transform: scale(1); }
+.day-name { font-size: 12px; font-weight: 700; color: var(--text-light); margin-bottom: 5px; display: block; }
+.day-box.today .day-name { color: var(--green-dark); }
+.day-input { width: 100%; background: var(--white); border: 2px solid #e5e5e5; border-radius: 10px; color: var(--text-dark); text-align: center; font-size: 15px; font-weight: 700; padding: 6px 2px; outline: none; font-family: inherit; -moz-appearance:textfield; }
+.day-input::-webkit-inner-spin-button,.day-input::-webkit-outer-spin-button { -webkit-appearance:none; margin:0; }
+.day-input:focus { border-color: var(--green); }
+.day-result { font-size: 10px; font-weight: 800; color: var(--green-dark); margin-top: 4px; min-height: 15px; }
+
+/* ===== 进度环 ===== */
+.rings-row { display: flex; justify-content: center; gap: 20px; margin: 8px 0 0; }
+.ring-wrapper { text-align: center; position: relative; }
+.ring-svg { width: 140px; height: 140px; transform: rotate(-90deg); }
+.ring-bg { fill: none; stroke: #e5e5e5; stroke-width: 10; }
+.ring-fill { fill: none; stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 0.8s ease; }
+.ring-fill.sport { stroke: var(--red); }
+.ring-fill.game { stroke: var(--green); }
+.ring-glow { fill: none; stroke-width: 16; stroke-linecap: round; opacity: 0.25; transition: stroke-dashoffset 0.8s ease; }
+.ring-fill.pulse { animation: ringPulse 0.6s ease-in-out; }
+@keyframes ringPulse { 0%{filter:drop-shadow(0 0 2px currentColor)} 50%{filter:drop-shadow(0 0 14px currentColor)} 100%{filter:drop-shadow(0 0 2px currentColor)} }
+.ring-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); text-align: center; line-height: 1.1; }
+.ring-center .big-num { font-size: 34px; font-weight: 900; color: var(--text-dark); display: block; }
+.ring-center .big-num.sport-color { color: var(--red); }
+.ring-center .big-num.game-color { color: var(--green); }
+.ring-center .small-label { font-size: 11px; font-weight: 700; color: var(--text-light); display: block; }
+.ring-label { font-size: 14px; font-weight: 800; color: var(--text-dark); margin-top: 6px; }
+
+/* ===== 统计行 ===== */
+.stats-row { display: flex; gap: 8px; margin-top: 12px; }
+.stat-block { flex: 1; background: #f7f7f7; border-radius: 14px; padding: 12px 8px; text-align: center; border: 2px solid #e5e5e5; }
+.stat-block .stat-val { font-size: 22px; font-weight: 900; color: var(--green-dark); display: block; }
+.stat-block .stat-label { font-size: 11px; font-weight: 700; color: var(--text-light); margin-top: 2px; }
+
+/* ===== 规则卡片 ===== */
+.rule-highlight { text-align: center; background: var(--green-bg); border-radius: 14px; padding: 16px; border: 2px solid var(--green-light); }
+.rule-highlight .rule-formula { font-size: 28px; font-weight: 900; color: var(--green-dark); }
+.rule-highlight .rule-desc { font-size: 14px; font-weight: 700; color: var(--text); margin-top: 4px; }
+.rule-highlight .rule-note { font-size: 12px; color: var(--text-light); margin-top: 2px; }
+.rule-mini { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 2px dotted #e5e5e5; font-size: 14px; font-weight: 700; }
+.rule-mini:last-child { border-bottom: none; }
+.rule-mini .rl { color: var(--text-light); }
+.rule-mini .rv { color: var(--text-dark); }
+
+/* ===== 成就系统 ===== */
+.ach-tier-label { font-size: 13px; font-weight: 800; margin: 12px 0 8px; padding: 4px 12px; border-radius: 12px; display: inline-block; }
+.ach-tier-label.bronze { background: #fdf2e5; color: var(--bronze); }
+.ach-tier-label.silver { background: #f0f0f0; color: #666; }
+.ach-tier-label.gold { background: #fff8e1; color: #c79100; }
+.ach-tier-label.diamond { background: #e0f4ff; color: #0088cc; }
+.ach-tier-label.special { background: #f5e6ff; color: #9933cc; }
+.ach-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 14px; margin-bottom: 6px; background: #f9f9f9; border: 2px solid #eee; transition: all 0.3s; position: relative; overflow: hidden; }
+.ach-item.unlocked { background: var(--green-bg); border-color: var(--green-light); }
+.ach-item.unlocked .ach-icon-wrap { animation: achGlow 2s ease-in-out infinite; }
+@keyframes achGlow { 0%,100%{filter:drop-shadow(0 0 3px rgba(88,204,2,0.3))} 50%{filter:drop-shadow(0 0 10px rgba(88,204,2,0.7))} }
+.ach-icon-wrap { font-size: 28px; min-width: 40px; text-align: center; transition: filter 0.3s; }
+.ach-item:not(.unlocked) .ach-icon-wrap { filter: grayscale(1); opacity: 0.4; }
+.ach-info { flex: 1; min-width: 0; }
+.ach-name { font-size: 13px; font-weight: 800; color: var(--text-dark); }
+.ach-cond { font-size: 11px; color: var(--text-light); margin-top: 1px; }
+.ach-progress-bar { height: 6px; background: #e5e5e5; border-radius: 3px; margin-top: 4px; overflow: hidden; }
+.ach-progress-fill { height: 100%; border-radius: 3px; background: var(--green); transition: width 0.5s ease; }
+.ach-item.unlocked .ach-progress-fill { background: var(--green-dark); }
+.ach-check { font-size: 18px; color: var(--green); opacity: 0; transition: all 0.4s cubic-bezier(0.175,0.885,0.32,1.275); }
+.ach-item.unlocked .ach-check { opacity: 1; }
+
+/* ===== Toast ===== */
+.toast { position: fixed; bottom: 24px; right: 16px; left: 16px; max-width: 480px; margin: 0 auto; background: linear-gradient(135deg,var(--green-dark),var(--green)); color: #fff; border-radius: 18px; padding: 16px 20px; display: flex; align-items: center; gap: 12px; box-shadow: 0 8px 30px rgba(88,204,2,0.4); transform: translateY(120px); opacity: 0; transition: all 0.4s cubic-bezier(0.175,0.885,0.32,1.275); z-index: 100; }
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast-icon { font-size: 36px; }
+.toast-text { flex: 1; }
+.toast-title { font-size: 16px; font-weight: 900; }
+.toast-sub { font-size: 12px; font-weight: 700; opacity: 0.9; }
+
+/* ===== 粒子容器 ===== */
+.particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 200; }
+.particle { position: absolute; animation: particleFall 1.5s ease-out forwards; }
+@keyframes particleFall { 0%{transform:translateY(0) rotate(0);opacity:1} 100%{transform:translateY(100vh) rotate(720deg);opacity:0} }
+
+/* ===== 周报告弹窗 ===== */
+.overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 300; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+.overlay.show { opacity: 1; pointer-events: auto; }
+.report-modal { background: var(--white); border-radius: 24px; padding: 24px; width: 90%; max-width: 440px; text-align: center; box-shadow: 0 16px 48px rgba(0,0,0,0.2); transform: scale(0.9); transition: transform 0.3s; }
+.overlay.show .report-modal { transform: scale(1); }
+.report-modal h2 { font-size: 22px; font-weight: 900; color: var(--green-dark); margin-bottom: 4px; }
+.report-modal .report-week { font-size: 13px; color: var(--text-light); margin-bottom: 16px; }
+.report-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 10px; margin-bottom: 16px; }
+.report-item { background: var(--green-bg); border-radius: 14px; padding: 14px 10px; text-align: center; }
+.report-item .rval { font-size: 24px; font-weight: 900; color: var(--green-dark); }
+.report-item .rlbl { font-size: 11px; font-weight: 700; color: var(--text-light); margin-top: 2px; }
+.btn-close { background: var(--green); color: #fff; border: none; border-radius: 14px; padding: 12px 32px; font-size: 15px; font-weight: 800; cursor: pointer; border-bottom: 3px solid var(--green-dark); font-family: inherit; }
+
+/* ===== 记录卡 ===== */
+.record-row { display: flex; gap: 8px; }
+.record-block { flex: 1; background:linear-gradient(135deg,#fff9e6,#fff3cd); border:2px solid #ffe08a; border-radius:14px; padding:12px 8px; text-align:center; }
+.record-block .rval { font-size: 20px; font-weight: 900; color: #c79100; display: block; }
+.record-block .rlbl { font-size: 10px; font-weight: 700; color: var(--text-light); margin-top: 2px; }
+
+/* ===== 按钮 ===== */
+.btn { display: block; width: 100%; border: none; border-radius: 16px; padding: 14px; font-size: 16px; font-weight: 800; cursor: pointer; font-family: inherit; transition: all 0.2s; letter-spacing: 1px; }
+.btn-primary { background: var(--green); color: #fff; border-bottom: 4px solid var(--green-dark); margin-top: 8px; }
+.btn-primary:active { transform: translateY(2px); border-bottom-width: 2px; }
+.btn-reset { background: transparent; border: 2px solid #e5e5e5; color: var(--text-light); border-radius: 16px; padding: 12px; font-size: 14px; font-weight: 700; cursor: pointer; font-family: inherit; width: 100%; transition: all 0.2s; margin-top: 8px; }
+.btn-reset:hover { background: #fef0f0; color: var(--red); border-color: var(--red); }
+
+/* ===== 底部提示 ===== */
+.note { background: #fff9e6; border: 2px solid #ffe08a; border-radius: 16px; padding: 14px 16px; font-size: 14px; font-weight: 700; color: var(--text-dark); text-align: center; margin-top: 4px; }
+.note .highlight { color: var(--green-dark); }
+.footer { text-align: center; font-size: 12px; font-weight: 700; color: #ccc; padding: 20px 0 8px; }
+.footer span { color: var(--green); }
+.manual-check { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #f9f9f9; border-radius: 12px; margin-top: 8px; font-size: 13px; font-weight: 700; }
+.manual-check input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--green); }
+
+/* ===== 手机适配 ===== */
+@media (max-width:400px) {
+  body { padding: 0 10px 24px; }
+  .card { padding: 14px; border-radius: 16px; }
+  .checkin-grid { gap: 4px; }
+  .day-box { padding: 8px 2px; border-radius: 12px; }
+  .day-name { font-size: 10px; }
+  .day-input { font-size: 13px; padding: 5px 1px; }
+  .ring-svg { width: 110px; height: 110px; }
+  .ring-center .big-num { font-size: 26px; }
+  .ring-center .small-label { font-size: 10px; }
+  .header h1 { font-size: 20px; }
+  .owl { width: 72px; height: 72px; }
+  .owl-body { width: 54px; height: 54px; left: 9px; top: 9px; }
+  .owl-belly { width: 30px; height: 30px; left: 12px; top: 21px; }
+  .owl-eye { width: 13px; height: 13px; }
+  .owl-eye::after { width: 5px; height: 5px; left: 4px; top: 4px; }
+  .owl-eye.left { left: 14px; top: 19px; }
+  .owl-eye.right { right: 14px; top: 19px; }
+  .owl-beak { width: 11px; height: 7px; left: 22px; top: 30px; }
+  .owl-wing { width: 16px; height: 24px; top: 16px; }
+  .owl-foot { width: 10px; height: 6px; }
+  .score-hero .big-score { font-size: 38px; }
+}
+</style>
+</head>
+<body>
+
+<div class="particles" id="particles"></div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <div class="toast-icon" id="toastIcon">🏆</div>
+  <div class="toast-text">
+    <div class="toast-title" id="toastTitle"></div>
+    <div class="toast-sub" id="toastSub"></div>
+  </div>
+</div>
+
+<!-- 周报告弹窗 -->
+<div class="overlay" id="reportOverlay">
+  <div class="report-modal">
+    <h2>📊 本周运动报告</h2>
+    <div class="report-week" id="reportWeekLabel"></div>
+    <div class="report-grid">
+      <div class="report-item"><span class="rval" id="rSportDays">0</span><span class="rlbl">运动天数</span></div>
+      <div class="report-item"><span class="rval" id="rSportMin">0</span><span class="rlbl">运动总时长(分)</span></div>
+      <div class="report-item"><span class="rval" id="rGameMin">0</span><span class="rlbl">赚到游戏时间(分)</span></div>
+      <div class="report-item"><span class="rval" id="rAchCount">0</span><span class="rlbl">解锁成就数</span></div>
+    </div>
+    <button class="btn-close" onclick="closeReport()">太棒了，继续加油！</button>
+  </div>
+</div>
+
+<!-- ===== 头部 ===== -->
+<div class="header">
+  <div class="owl-container">
+    <div class="owl mood-ok" id="owl">
+      <div class="owl-body"></div><div class="owl-belly"></div>
+      <div class="owl-eye left"></div><div class="owl-eye right"></div>
+      <div class="owl-beak"></div>
+      <div class="owl-wing left"></div><div class="owl-wing right"></div>
+      <div class="owl-feet"><div class="owl-foot"></div><div class="owl-foot"></div></div>
+    </div>
+  </div>
+  <h1>运动换 Minecraft</h1>
+  <div class="sub">每天动一动，游戏时间赚起来！</div>
+</div>
+
+<!-- ===== 总分展示 ===== -->
+<div class="card">
+  <div class="score-hero">
+    <div class="big-label">🎮 本周赚到游戏时间</div>
+    <div class="big-score" id="heroScore">0h 0m</div>
+    <div class="big-sub">运动 <span id="heroSport">0</span> 分钟 ÷ 2 = <span id="heroGame">0</span> 分钟</div>
+    <div class="rank-badge" id="rankBadge">见习矿工 ⛏️</div>
+  </div>
+</div>
+
+<!-- ===== 每日打卡 ===== -->
+<div class="card">
+  <div class="card-title"><span class="icon">📅</span> 本周打卡</div>
+  <div class="checkin-grid" id="checkinGrid"></div>
+</div>
+
+<!-- ===== 进度环 ===== -->
+<div class="card">
+  <div class="card-title"><span class="icon">🎯</span> 本周进度</div>
+  <div class="rings-row">
+    <div class="ring-wrapper">
+      <svg class="ring-svg" viewBox="0 0 120 120">
+        <circle class="ring-bg" cx="60" cy="60" r="52"/>
+        <circle class="ring-glow sport" id="sportRingGlow" cx="60" cy="60" r="52" stroke-dasharray="326.73" stroke-dashoffset="326.73"/>
+        <circle class="ring-fill sport" id="sportRing" cx="60" cy="60" r="52" stroke-dasharray="326.73" stroke-dashoffset="326.73"/>
+      </svg>
+      <div class="ring-center">
+        <span class="big-num sport-color" id="sportRingNum">0</span>
+        <span class="small-label">运动分钟</span>
+      </div>
+      <div class="ring-label" style="color:var(--red)">🏃 本周运动</div>
+    </div>
+    <div class="ring-wrapper">
+      <svg class="ring-svg" viewBox="0 0 120 120">
+        <circle class="ring-bg" cx="60" cy="60" r="52"/>
+        <circle class="ring-glow game" id="gameRingGlow" cx="60" cy="60" r="52" stroke-dasharray="326.73" stroke-dashoffset="326.73"/>
+        <circle class="ring-fill game" id="gameRing" cx="60" cy="60" r="52" stroke-dasharray="326.73" stroke-dashoffset="326.73"/>
+      </svg>
+      <div class="ring-center">
+        <span class="big-num game-color" id="gameRingNum">0</span>
+        <span class="small-label">游戏分钟</span>
+      </div>
+      <div class="ring-label" style="color:var(--green)">🎮 赚到游戏时间</div>
+    </div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-block"><span class="stat-val" id="statSport">0</span><span class="stat-label">运动总分钟</span></div>
+    <div class="stat-block"><span class="stat-val" id="statGame">0</span><span class="stat-label">可玩游戏分钟</span></div>
+    <div class="stat-block"><span class="stat-val" id="statDays">0</span><span class="stat-label">运动天数</span></div>
+  </div>
+</div>
+
+<!-- ===== 兑换规则 ===== -->
+<div class="card">
+  <div class="card-title"><span class="icon">📋</span> 兑换规则</div>
+  <div class="rule-highlight">
+    <div class="rule-formula">运动 2 分钟 = 游戏 1 分钟</div>
+    <div class="rule-desc">每天输入运动分钟数 → 汇总本周 → ÷ 2 → 得出本周游戏时间</div>
+    <div class="rule-note">无上限，多动多得！</div>
+  </div>
+  <div class="rule-mini"><span class="rl">停止游戏时间</span><span class="rv">晚上 21:30</span></div>
+</div>
+
+<!-- ===== 成就系统 ===== -->
+<div class="card" id="achievementsCard">
+  <div class="card-title"><span class="icon">🏆</span> 成就殿堂 <span style="font-size:12px;color:var(--text-light);margin-left:4px" id="achSummary">0/17</span></div>
+  <div id="achList"></div>
+  <div style="font-size:12px;color:var(--text-light);margin-top:10px;text-align:center;">💡 成就解锁时会有撒花特效哦</div>
+</div>
+
+<!-- ===== 特殊成就手动勾选 ===== -->
+<div class="card">
+  <div class="card-title"><span class="icon">🌟</span> 特殊成就（家长确认）</div>
+  <div class="manual-check">
+    <input type="checkbox" id="chkMorning" onchange="toggleMorning()">
+    <span>🌅 晨练达人：本周有在早上 8 点前运动过</span>
+  </div>
+  <div class="manual-check">
+    <input type="checkbox" id="chkDiversity" onchange="toggleDiversity()">
+    <span>🤸 运动多样性：本周尝试了不同类型的运动（如跑步+游泳+球类）</span>
+  </div>
+</div>
+
+<!-- ===== 历史记录 ===== -->
+<div class="card">
+  <div class="card-title"><span class="icon">📈</span> 历史最高记录</div>
+  <div class="record-row">
+    <div class="record-block"><span class="rval" id="recSport">0</span><span class="rlbl">最高周运动(分)</span></div>
+    <div class="record-block"><span class="rval" id="recGame">0</span><span class="rlbl">最高周游戏(分)</span></div>
+    <div class="record-block"><span class="rval" id="recAch">0</span><span class="rlbl">最高成就数</span></div>
+  </div>
+  <button class="btn-reset" onclick="resetAll()" style="margin-top:12px">🔄 重置本周数据</button>
+</div>
+
+<div class="note"><span class="highlight">给小朋友：</span>运动就像挖矿——每多跑一步就多挖一颗钻石！靠自己努力挣时间，最有成就感！</div>
+<div class="footer">多邻 Duo 陪你一起成长 <span>♥</span></div>
+
+<script>
+const LS_KEY = 'mc_sport_v5';
+const CIRCLE = 2 * Math.PI * 52;
+
+const DAY_NAMES = ['一','二','三','四','五','六','日'];
+
+// ===== 成就定义 =====
+const ACHIEVEMENTS = [
+  // 青铜
+  { id:'day30', tier:'bronze', icon:'🥉', name:'初次下矿', cond:'单日运动 30 分钟', check(s){ return Math.max(...s.sportData)>=30; }, getProgress(s){ return Math.min(Math.max(...s.sportData)/30,1); } },
+  { id:'day60', tier:'bronze', icon:'🪓', name:'挥汗如雨', cond:'单日运动 60 分钟', check(s){ return Math.max(...s.sportData)>=60; }, getProgress(s){ return Math.min(Math.max(...s.sportData)/60,1); } },
+  { id:'week100', tier:'bronze', icon:'💎', name:'百分钟俱乐部', cond:'本周运动 100 分钟', check(s){ return s._totalSport>=100; }, getProgress(s){ return Math.min(s._totalSport/100,1); } },
+  { id:'streak2', tier:'bronze', icon:'🔥', name:'连续作战', cond:'连续 2 天运动', check(s){ return s._maxStreak>=2; }, getProgress(s){ return Math.min(s._maxStreak/2,1); } },
+  // 白银
+  { id:'day90', tier:'silver', icon:'🥈', name:'运动达人', cond:'单日运动 90 分钟', check(s){ return Math.max(...s.sportData)>=90; }, getProgress(s){ return Math.min(Math.max(...s.sportData)/90,1); } },
+  { id:'week200', tier:'silver', icon:'💠', name:'两百分钟挑战', cond:'本周运动 200 分钟', check(s){ return s._totalSport>=200; }, getProgress(s){ return Math.min(s._totalSport/200,1); } },
+  { id:'streak3', tier:'silver', icon:'⚡', name:'三天打鱼', cond:'连续 3 天运动', check(s){ return s._maxStreak>=3; }, getProgress(s){ return Math.min(s._maxStreak/3,1); } },
+  { id:'game60', tier:'silver', icon:'🎮', name:'初尝甜头', cond:'周游戏时间达 1 小时', check(s){ return s._totalGame>=60; }, getProgress(s){ return Math.min(s._totalGame/60,1); } },
+  // 黄金
+  { id:'day120', tier:'gold', icon:'🥇', name:'运动狂人', cond:'单日运动 120 分钟', check(s){ return Math.max(...s.sportData)>=120; }, getProgress(s){ return Math.min(Math.max(...s.sportData)/120,1); } },
+  { id:'week350', tier:'gold', icon:'👑', name:'三百五十分', cond:'本周运动 350 分钟', check(s){ return s._totalSport>=350; }, getProgress(s){ return Math.min(s._totalSport/350,1); } },
+  { id:'streak5', tier:'gold', icon:'🌪️', name:'五天坚持', cond:'连续 5 天运动', check(s){ return s._maxStreak>=5; }, getProgress(s){ return Math.min(s._maxStreak/5,1); } },
+  { id:'game120', tier:'gold', icon:'🕹️', name:'收割时刻', cond:'周游戏时间达 2 小时', check(s){ return s._totalGame>=120; }, getProgress(s){ return Math.min(s._totalGame/120,1); } },
+  // 钻石
+  { id:'day180', tier:'diamond', icon:'💎', name:'铁人三项', cond:'单日运动 180 分钟', check(s){ return Math.max(...s.sportData)>=180; }, getProgress(s){ return Math.min(Math.max(...s.sportData)/180,1); } },
+  { id:'week500', tier:'diamond', icon:'🌟', name:'五百大关', cond:'本周运动 500 分钟', check(s){ return s._totalSport>=500; }, getProgress(s){ return Math.min(s._totalSport/500,1); } },
+  { id:'streak7', tier:'diamond', icon:'🏅', name:'满勤战士', cond:'连续 7 天运动', check(s){ return s._maxStreak>=7; }, getProgress(s){ return Math.min(s._maxStreak/7,1); } },
+  { id:'game240', tier:'diamond', icon:'🎯', name:'游戏自由', cond:'周游戏时间达 4 小时', check(s){ return s._totalGame>=240; }, getProgress(s){ return Math.min(s._totalGame/240,1); } },
+  // 特殊
+  { id:'morning', tier:'special', icon:'🌅', name:'晨练达人', cond:'家长确认：本周有8点前运动', check(s){ return s._morningChecked; }, getProgress(s){ return s._morningChecked?1:0; } },
+  { id:'diversity', tier:'special', icon:'🤸', name:'运动多样性', cond:'家长确认：尝试不同运动类型', check(s){ return s._diversityChecked; }, getProgress(s){ return s._diversityChecked?1:0; } },
+];
+
+const RANK_NAMES = [
+  { min:0, name:'见习矿工', icon:'⛏️' },
+  { min:4, name:'熟练矿工', icon:'⚒️' },
+  { min:8, name:'资深矿工', icon:'🔥' },
+  { min:12, name:'大师矿工', icon:'👑' },
+  { min:16, name:'传奇矿工', icon:'💎' },
+];
+
+const TIER_LABELS = { bronze:'🥉 青铜成就', silver:'🥈 白银成就', gold:'🥇 黄金成就', diamond:'💎 钻石成就', special:'🌟 特殊成就' };
+
+// ===== 状态 =====
+let state = loadState();
+let prevUnlocked = new Set(Object.keys(state.achievements).filter(k=>state.achievements[k].unlocked));
+let owlMoodClass = '';
+let lastHeroGame = -1;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) {
+      const saved = JSON.parse(raw);
+      if (saved.weekStart) {
+        const ws = new Date(saved.weekStart);
+        const now = new Date();
+        const monday = getMonday(now);
+        const savedMon = getMonday(ws);
+        if (savedMon.getTime() !== monday.getTime()) {
+          return freshState();
+        }
+      }
+      const ach = {};
+      if (saved.achievements) {
+        for (const [k,v] of Object.entries(saved.achievements)) { ach[k] = v; }
+      }
+      return {
+        sportData: saved.sportData ?? [0,0,0,0,0,0,0],
+        achievements: ach,
+        weekStart: saved.weekStart ?? getMonday(new Date()).toISOString(),
+        morningChecked: saved.morningChecked ?? false,
+        diversityChecked: saved.diversityChecked ?? false,
+        historyBest: saved.historyBest ?? { sport:0, game:0, ach:0 },
+      };
+    }
+  } catch(e) {}
+  return freshState();
+}
+
+function freshState() {
+  return {
+    sportData: [0,0,0,0,0,0,0],
+    achievements: {},
+    weekStart: getMonday(new Date()).toISOString(),
+    morningChecked: false,
+    diversityChecked: false,
+    historyBest: { sport:0, game:0, ach:0 },
+  };
+}
+
+function getMonday(d) { const day=d.getDay(); const diff=d.getDate()-(day===0?6:day-1); const m=new Date(d); m.setDate(diff); m.setHours(0,0,0,0); return m; }
+
+function saveState() { localStorage.setItem(LS_KEY, JSON.stringify(state)); }
+
+// ===== 计算 =====
+function computeDerived() {
+  const totalSport = state.sportData.reduce((a,b)=>a+b,0);
+  const totalGame = Math.floor(totalSport / 2);
+  let activeDays = 0, maxStreak = 0, curStreak = 0;
+  for (let i = 0; i < 7; i++) {
+    if (state.sportData[i] > 0) { activeDays++; curStreak++; maxStreak = Math.max(maxStreak, curStreak); }
+    else { curStreak = 0; }
+  }
+  return { totalSport, totalGame, activeDays, maxStreak };
+}
+
+// ===== 成就检测 =====
+function checkAchievements() {
+  const d = computeDerived();
+  const s = {
+    sportData: state.sportData,
+    _totalSport: d.totalSport,
+    _totalGame: d.totalGame,
+    _maxStreak: d.maxStreak,
+    _morningChecked: state.morningChecked,
+    _diversityChecked: state.diversityChecked,
+  };
+  const newlyUnlocked = [];
+  for (const ach of ACHIEVEMENTS) {
+    if (ach.check(s)) {
+      if (!state.achievements[ach.id]) {
+        state.achievements[ach.id] = { unlocked: true, unlockedAt: Date.now() };
+        newlyUnlocked.push(ach);
+      } else if (!state.achievements[ach.id].unlocked) {
+        state.achievements[ach.id].unlocked = true;
+        state.achievements[ach.id].unlockedAt = Date.now();
+        newlyUnlocked.push(ach);
+      }
+    } else {
+      if (!state.achievements[ach.id]) {
+        state.achievements[ach.id] = { unlocked: false };
+      }
+    }
+  }
+  return { newlyUnlocked, d };
+}
+
+function getUnlockedCount() {
+  let c = 0;
+  for (const ach of ACHIEVEMENTS) {
+    if (state.achievements[ach.id] && state.achievements[ach.id].unlocked) c++;
+  }
+  return c;
+}
+
+function getRank(unlockedCount) {
+  let rank = RANK_NAMES[0];
+  for (const r of RANK_NAMES) { if (unlockedCount >= r.min) rank = r; }
+  return rank;
+}
+
+// ===== 数字跳动动画 =====
+function animateNum(el, from, to, duration, suffix) {
+  const start = performance.now();
+  suffix = suffix || '';
+  function tick(now) {
+    const p = Math.min((now-start)/duration, 1);
+    const ease = 1 - Math.pow(1-p, 3);
+    el.textContent = Math.round(from + (to-from)*ease) + suffix;
+    if (p < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+// ===== 粒子特效 =====
+function spawnParticles() {
+  const container = document.getElementById('particles');
+  const emojis = ['⭐','🌟','✨','💫','🎉','🎊','💎','🔥','⚡','🌸'];
+  for (let i = 0; i < 30; i++) {
+    const p = document.createElement('span');
+    p.className = 'particle';
+    p.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    p.style.left = Math.random()*100 + '%';
+    p.style.top = -(Math.random()*100+20) + 'px';
+    p.style.fontSize = (16 + Math.random()*24) + 'px';
+    p.style.animationDuration = (1 + Math.random()*1.5) + 's';
+    p.style.animationDelay = Math.random()*0.3 + 's';
+    container.appendChild(p);
+    setTimeout(()=>p.remove(), 2000);
+  }
+}
+
+// ===== Toast =====
+let toastTimer = null;
+function showToast(title, sub, icon) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastTitle').textContent = title;
+  document.getElementById('toastSub').textContent = sub;
+  document.getElementById('toastIcon').textContent = icon || '🏆';
+  clearTimeout(toastTimer);
+  t.classList.add('show');
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 3500);
+}
+
+// ===== UI 渲染 =====
+function renderCheckinGrid() {
+  const grid = document.getElementById('checkinGrid');
+  const now = new Date();
+  const todayLocal = now.getDay()===0?6:now.getDay()-1;
+  let html = '';
+  for (let i = 0; i < 7; i++) {
+    const isToday = i === todayLocal;
+    const val = state.sportData[i] || 0;
+    const gameMin = Math.floor(val / 2);
+    const resultText = val > 0 ? '🎮' + gameMin + '' : '';
+    html += `<div class="day-box${val>0?' filled':''}${isToday?' today':''}">
+      <span class="day-check">✓</span>
+      <span class="day-name">周${DAY_NAMES[i]}</span>
+      <input type="number" class="day-input" min="0" max="500" value="${val||''}" placeholder="0" data-day="${i}">
+      <div class="day-result">${resultText}</div></div>`;
+  }
+  grid.innerHTML = html;
+  grid.querySelectorAll('.day-input').forEach(inp=>{
+    inp.addEventListener('input', ()=>{
+      const day = parseInt(inp.dataset.day);
+      const val = parseInt(inp.value)||0;
+      state.sportData[day] = Math.max(0,val);
+      saveState();
+      const result = checkAchievements();
+      updateHistoryBest(result.d);
+      renderAll(result);
+    });
+  });
+}
+
+function renderRings(totalSport, totalGame) {
+  const maxSport = Math.max(totalSport, 420);
+  const sportPct = maxSport>0 ? Math.min(totalSport/maxSport,1) : 0;
+  const sportOffset = CIRCLE*(1-sportPct);
+  const sportRing = document.getElementById('sportRing');
+  const sportGlow = document.getElementById('sportRingGlow');
+  sportRing.setAttribute('stroke-dashoffset', sportOffset);
+  sportGlow.setAttribute('stroke-dashoffset', sportOffset);
+  const maxGame = Math.max(totalGame, 240);
+  const gamePct = maxGame>0 ? Math.min(totalGame/maxGame,1) : 0;
+  const gameOffset = CIRCLE*(1-gamePct);
+  const gameRing = document.getElementById('gameRing');
+  const gameGlow = document.getElementById('gameRingGlow');
+  gameRing.setAttribute('stroke-dashoffset', gameOffset);
+  gameGlow.setAttribute('stroke-dashoffset', gameOffset);
+
+  const sportNum = document.getElementById('sportRingNum');
+  const gameNum = document.getElementById('gameRingNum');
+  const oldSport = parseInt(sportNum.textContent) || 0;
+  const oldGame = parseInt(gameNum.textContent) || 0;
+  if (oldSport !== totalSport) { sportNum.textContent = totalSport; sportRing.classList.add('pulse'); sportGlow.classList.add('pulse'); setTimeout(()=>{sportRing.classList.remove('pulse');sportGlow.classList.remove('pulse');},600); }
+  if (oldGame !== totalGame) { gameNum.textContent = totalGame; gameRing.classList.add('pulse'); gameGlow.classList.add('pulse'); setTimeout(()=>{gameRing.classList.remove('pulse');gameGlow.classList.remove('pulse');},600); }
+
+  document.getElementById('statSport').textContent = totalSport;
+  document.getElementById('statGame').textContent = totalGame;
+}
+
+function renderHero(totalSport, totalGame) {
+  const h = Math.floor(totalGame/60);
+  const m = totalGame%60;
+  const scoreText = h+'h '+m+'m';
+  const heroScore = document.getElementById('heroScore');
+  heroScore.textContent = scoreText;
+  if (lastHeroGame !== -1 && totalGame !== lastHeroGame) { heroScore.classList.remove('pop'); void heroScore.offsetWidth; heroScore.classList.add('pop'); }
+  lastHeroGame = totalGame;
+  document.getElementById('heroSport').textContent = totalSport;
+  document.getElementById('heroGame').textContent = totalGame;
+}
+
+function renderRank() {
+  const count = getUnlockedCount();
+  const rank = getRank(count);
+  document.getElementById('rankBadge').textContent = rank.icon + ' ' + rank.name;
+  document.getElementById('achSummary').textContent = count + '/' + ACHIEVEMENTS.length;
+}
+
+function renderOwl(totalSport) {
+  const owl = document.getElementById('owl');
+  let mood;
+  if (totalSport === 0) mood = 'mood-sad';
+  else if (totalSport < 150) mood = 'mood-sad';
+  else if (totalSport < 300) mood = 'mood-ok';
+  else if (totalSport < 500) mood = 'mood-happy';
+  else mood = 'mood-super';
+  owl.className = 'owl ' + mood;
+  if (owlMoodClass && owlMoodClass !== mood && totalSport === 0) {
+    owl.classList.add('reset-anim');
+    setTimeout(()=>owl.classList.remove('reset-anim'),800);
+  }
+  owlMoodClass = mood;
+}
+
+function renderAchievements(totalSport, totalGame, maxStreak) {
+  const container = document.getElementById('achList');
+  const s = {
+    sportData: state.sportData,
+    _totalSport: totalSport,
+    _totalGame: totalGame,
+    _maxStreak: maxStreak,
+    _morningChecked: state.morningChecked,
+    _diversityChecked: state.diversityChecked,
+  };
+  const tiers = ['bronze','silver','gold','diamond','special'];
+  let html = '';
+  for (const tier of tiers) {
+    const tierAchs = ACHIEVEMENTS.filter(a=>a.tier===tier);
+    if (tierAchs.length===0) continue;
+    html += '<span class="ach-tier-label '+tier+'">'+TIER_LABELS[tier]+'</span>';
+    for (const ach of tierAchs) {
+      const aState = state.achievements[ach.id];
+      const unlocked = aState && aState.unlocked;
+      const progress = ach.getProgress(s);
+      html += '<div class="ach-item'+(unlocked?' unlocked':'')+'">';
+      html += '<span class="ach-icon-wrap">'+ach.icon+'</span>';
+      html += '<div class="ach-info"><div class="ach-name">'+ach.name+'</div>';
+      html += '<div class="ach-cond">'+ach.cond+'</div>';
+      html += '<div class="ach-progress-bar"><div class="ach-progress-fill" style="width:'+Math.round(progress*100)+'%"></div></div></div>';
+      html += '<span class="ach-check">✅</span></div>';
+    }
+  }
+  container.innerHTML = html;
+}
+
+function renderHistory() {
+  document.getElementById('recSport').textContent = state.historyBest.sport;
+  document.getElementById('recGame').textContent = state.historyBest.game;
+  document.getElementById('recAch').textContent = state.historyBest.ach;
+}
+
+function updateHistoryBest(d) {
+  let changed = false;
+  if (d.totalSport > state.historyBest.sport) { state.historyBest.sport = d.totalSport; changed = true; }
+  if (d.totalGame > state.historyBest.game) { state.historyBest.game = d.totalGame; changed = true; }
+  const uCount = getUnlockedCount();
+  if (uCount > state.historyBest.ach) { state.historyBest.ach = uCount; changed = true; }
+  if (changed) saveState();
+}
+
+function renderAll(result) {
+  result = result || checkAchievements();
+  const d = result.d;
+  const newly = result.newlyUnlocked;
+  renderCheckinGrid();
+  renderRings(d.totalSport, d.totalGame);
+  renderHero(d.totalSport, d.totalGame);
+  renderRank();
+  renderOwl(d.totalSport);
+  renderAchievements(d.totalSport, d.totalGame, d.maxStreak);
+  renderHistory();
+  document.getElementById('statDays').textContent = d.activeDays;
+  document.getElementById('chkMorning').checked = state.morningChecked;
+  document.getElementById('chkDiversity').checked = state.diversityChecked;
+
+  if (newly.length > 0) {
+    spawnParticles();
+    const lastAch = newly[newly.length-1];
+    showToast(lastAch.icon+' 成就解锁！', lastAch.name + ' - ' + lastAch.cond, lastAch.icon);
+    saveState();
+  }
+}
+
+// ===== 手动勾选 =====
+function toggleMorning() {
+  state.morningChecked = document.getElementById('chkMorning').checked;
+  saveState();
+  renderAll();
+}
+function toggleDiversity() {
+  state.diversityChecked = document.getElementById('chkDiversity').checked;
+  saveState();
+  renderAll();
+}
+
+// ===== 周报告 =====
+function showWeekReport() {
+  const d = computeDerived();
+  document.getElementById('rSportDays').textContent = d.activeDays;
+  document.getElementById('rSportMin').textContent = d.totalSport;
+  document.getElementById('rGameMin').textContent = d.totalGame;
+  document.getElementById('rAchCount').textContent = getUnlockedCount();
+  const ws = new Date(state.weekStart);
+  const we = new Date(ws); we.setDate(we.getDate()+6);
+  document.getElementById('reportWeekLabel').textContent =
+    ws.getMonth()+1+'/'+ws.getDate()+' - '+ (we.getMonth()+1)+'/'+we.getDate();
+  document.getElementById('reportOverlay').classList.add('show');
+}
+function closeReport() { document.getElementById('reportOverlay').classList.remove('show'); }
+
+// ===== 每周重置 =====
+function checkWeekReset() {
+  const now = new Date();
+  const monday = getMonday(now);
+  const savedMon = getMonday(new Date(state.weekStart));
+  if (savedMon.getTime() < monday.getTime()) {
+    const d = computeDerived();
+    updateHistoryBest(d);
+    showWeekReport();
+    state.sportData = [0,0,0,0,0,0,0];
+    state.weekStart = monday.toISOString();
+    state.morningChecked = false;
+    state.diversityChecked = false;
+    saveState();
+    const owl = document.getElementById('owl');
+    owl.classList.add('reset-anim');
+    setTimeout(()=>owl.classList.remove('reset-anim'),800);
+    return true;
+  }
+  return false;
+}
+
+// ===== 重置按钮 =====
+function resetAll() {
+  if (!confirm('确定要重置本周所有数据吗？运动记录会清空，但成就和最高记录会保留哦！')) return;
+  state.sportData = [0,0,0,0,0,0,0];
+  state.morningChecked = false;
+  state.diversityChecked = false;
+  saveState();
+  renderAll();
+}
+
+// ===== 启动 =====
+const didReset = checkWeekReset();
+if (didReset) { setTimeout(()=>renderAll(), 100); }
+else { renderAll(); }
+</script>
+</body>
+</html>
